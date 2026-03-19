@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio — Alexander Englesson</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:          #1a1c25;
+      --bg-alt:      #222430;
+      --card-bg:     #252836;
+      --card-border: #353848;
+      --text:        #e8eaf2;
+      --muted:       #9ba3c0;
+      --accent-light:#1e2a4a;
+      --shadow:      0 2px 16px rgba(37,99,235,0.07);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════
+       VIEW SYSTEM — two full-width "screens"
+       sitting side by side, we translate X
+    ══════════════════════════════════════ */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #viewport {
+      display: flex;
+      width: 200vw;
+      transition: transform 0.55s cubic-bezier(0.77, 0, 0.18, 1);
+      will-change: transform;
+    }
+    #viewport.show-project {
+      transform: translateX(-100vw);
+    }
+
+    #main-screen,
+    #project-screen {
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+   /* ══════════════════════ NAV ══════════════════════ */
+    #main-nav, #project-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.3rem 2.5rem;
+      background: rgba(18, 19, 26, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .nav-identity { display: flex; flex-direction: column; gap: 0.2rem; min-width: 280px; }
+    .nav-name { font-size: 1.55rem; font-weight: 700; color: var(--text); letter-spacing: 0.02em; line-height: 1.2; }
+    .nav-title { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.06em; font-weight: 400; } 
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 1rem; font-weight: 600; letter-spacing: 0.05em; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 1rem; min-width: 200px; justify-content: flex-end; }
+    .nav-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 6px; color: var(--muted); text-decoration: none; border: 1px solid var(--card-border); transition: color 0.2s, border-color 0.2s, background 0.2s; }
+    .nav-icon svg { width: 17px; height: 17px; }
+    .nav-icon:hover { color: var(--text); border-color: var(--muted); background: var(--card-bg); }
+    .nav-resume { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 1.1rem; border-radius: 6px; border: 1px solid var(--muted); color: var(--text); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-decoration: none; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+    .nav-resume svg { width: 14px; height: 14px; }
+    .nav-resume:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+    /* ══════════════════════ HERO ══════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 2rem 4rem;
+      background: linear-gradient(160deg, #1a1c25 0%, #1e2235 100%);
+
+    }
+    .hero-tag {
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+    }
+    #hero h1 {
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    #hero h1 span { color: var(--accent); }
+    #hero .subtitle {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .cta-btn {
+      display: inline-block;
+      margin-top: 2.5rem;
+      padding: 0.8rem 2.4rem;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(37,99,235,0.25);
+    }
+    .cta-btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+
+    /* ══════════════════════ SECTIONS ══════════════════════ */
+    section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+    .section-line {
+      width: 48px; height: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+      margin: 0 auto 2.8rem;
+    }
+
+    /* ══════════════════════ PROJECTS GRID ══════════════════════ */
+    .group-label {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+      gap: 1.5rem;
+      position: relative;
+      padding-bottom: 3rem;
+    }
+
+    /* ── BASE CARD ── */
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 1;
+      transition:
+        transform 0.38s cubic-bezier(0.34, 1.15, 0.64, 1),
+        box-shadow 0.38s ease,
+        opacity 0.3s ease,
+        border-color 0.3s ease;
+    }
+    .project-card.expanded {
+      transform: scale(1.5);
+      z-index: 20;
+      box-shadow: 0 28px 64px rgba(10,12,28,0.32);
+      border-color: var(--accent);
+    }
+    .projects-grid.has-expanded .project-card:not(.expanded) {
+      opacity: 0.4;
+      transform: scale(0.97);
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+    }
+    .card-media img,
+    .card-media video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-media video {
+      position: absolute; top: 0; left: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .project-card.expanded .card-media video { opacity: 1; }
+
+    .card-hint {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 0.5rem;
+      background: linear-gradient(to top, rgba(37,99,235,0.85), transparent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-align: center;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .project-card.expanded .card-hint { opacity: 1; }
+
+    .card-label {
+      padding: 1rem 1.2rem 1.3rem;
+      border-top: 1px solid var(--card-border);
+      text-align: left;
+    }
+.card-label-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+.card-label-role {
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.6rem;
+    }
+.card-label-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════ ABOUT ══════════════════════ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      max-width: 960px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 680px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-bio { line-height: 1.85; color: var(--muted); font-size: 1.02rem; }
+    .about-bio p + p { margin-top: 0.85rem; }
+    .about-bio strong { color: var(--text); }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+    .chip {
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* TIMELINE */
+    .tl-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.9rem; }
+    .tl-item { position: relative; padding-left: 1.3rem; margin-bottom: 1.3rem; border-left: 2px solid var(--card-border); }
+    .tl-item::before { content: ''; position: absolute; left: -5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .tl-org  { font-size: 0.78rem; color: var(--accent); font-weight: 700; margin-bottom: 0.1rem; }
+    .tl-role { font-weight: 700; color: var(--text); font-size: 0.93rem; }
+    .tl-date { font-size: 0.76rem; color: var(--muted); margin: 0.15rem 0 0.3rem; }
+    .tl-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+    /* CONTACT */
+    .contact-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 2.5rem 2rem;
+      max-width: 580px; margin: 0 auto;
+      box-shadow: var(--shadow); text-align: center;
+    }
+    .contact-card p { color: var(--muted); font-size: 1rem; line-height: 1.7; margin-bottom: 1.8rem; }
+    .contact-links { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; }
+    .contact-links a {
+      display: inline-block; padding: 0.55rem 1.3rem; border-radius: 6px;
+      border: 1.5px solid var(--card-border); color: var(--text);
+      font-size: 0.88rem; font-weight: 600; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .contact-links a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .cv-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      margin-top: 1.5rem; padding: 0.75rem 2rem; border-radius: 6px;
+      background: var(--accent); color: #fff; font-size: 0.9rem; font-weight: 700;
+      text-decoration: none; letter-spacing: 0.06em;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.25);
+    }
+    .cv-btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+    .cv-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+    footer { text-align: center; padding: 2rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--card-border); }
+
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+
+    /* ══════════════════════════════════════
+       PROJECT DETAIL SCREEN
+    ══════════════════════════════════════ */
+    #project-screen {
+      background: var(--bg);
+    }
+
+  
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: none; border: none;
+      color: var(--muted);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+      padding: 0;
+    }
+    .back-btn:hover { color: var(--accent); }
+    .back-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .proj-nav-links { display: contents; }
+
+    /* Hero banner */
+    .p-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 21/9;
+      overflow: hidden;
+      background: #0d0f1a;
+    }
+    @media (max-width: 700px) { .p-hero { aspect-ratio: 16/9; } }
+    .p-hero img, .p-hero video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-hero video { position: absolute; top: 0; left: 0; }
+    .p-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,12,28,0.72) 0%, transparent 55%);
+      display: flex; align-items: flex-end;
+      padding: 2.5rem 3rem;
+    }
+    .p-hero-overlay h1 { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 700; color: #fff; line-height: 1.1; }
+    .p-tag {
+      display: inline-block; margin-bottom: 0.55rem;
+      padding: 0.25rem 0.85rem; border-radius: 999px;
+      background: rgba(37,99,235,0.75); color: #fff;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+
+    /* Body */
+    .p-body { max-width: 1200px; margin: 0 auto; padding: 3.5rem 2rem 5rem; }
+
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 1.2rem 2.5rem;
+      padding-bottom: 2rem; margin-bottom: 2.5rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+    .meta-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .meta-value { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+
+    .p-section { margin-bottom: 2.8rem; }
+    .p-section h2 {
+      font-size: 1.25rem; font-weight: 700; color: var(--text);
+      margin-bottom: 0.8rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .p-section h2::before {
+      content: ''; display: inline-block;
+      width: 4px; height: 1.1em; border-radius: 2px;
+      background: var(--accent); flex-shrink: 0;
+    }
+    .p-section p { color: var(--muted); line-height: 1.85; font-size: 1rem; }
+    .p-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+
+    /* Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.9rem; margin-top: 1rem;
+    }
+    .gallery img {
+      width: 100%; aspect-ratio: 16/9; object-fit: cover;
+      border-radius: 8px; border: 1px solid var(--card-border);
+      cursor: zoom-in;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .gallery img:hover { transform: scale(1.03); box-shadow: 0 8px 28px rgba(37,99,235,0.15); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 600;
+      background: rgba(10,12,28,0.88); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+    .lb-close {
+      position: absolute; top: 1.2rem; right: 1.5rem;
+      background: none; border: none; color: #fff;
+      font-size: 2rem; cursor: pointer; opacity: 0.7; transition: opacity 0.2s;
+      z-index: 10;
+    }
+    .lb-close:hover { opacity: 1; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(10,12,28,0.55); border: 1px solid rgba(255,255,255,0.15);
+      color: #fff; width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.2s, border-color 0.2s;
+      z-index: 10;
+    }
+    .lb-nav:hover { background: rgba(37,99,235,0.7); border-color: var(--accent); }
+    .lb-nav svg { width: 20px; height: 20px; }
+    .lb-prev { left: 1.5rem; }
+    .lb-next { right: 1.5rem; }
+    .lb-counter {
+      position: absolute; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,0.55); font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.08em; font-family: 'Rajdhani', sans-serif;
+    }
+    /* ══════════════════════ DEEP DIVE SECTIONS ══════════════════════ */
+.deep-dive { margin-top: 3rem; }
+.deep-dive h2 {
+  font-size: 1.25rem; font-weight: 700; color: var(--text);
+  margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.deep-dive h2::before {
+  content: ''; display: inline-block;
+  width: 4px; height: 1.1em; border-radius: 2px;
+  background: var(--accent); flex-shrink: 0;
+}
+
+.dd-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+  margin-bottom: 5rem;
+  padding-bottom: 5rem;
+  border-bottom: 1px solid var(--card-border);
+}
+.dd-block:last-child { border-bottom: none; }
+.dd-block.reverse { direction: rtl; }
+.dd-block.reverse > * { direction: ltr; }
+
+@media (max-width: 700px) {
+  .dd-block, .dd-block.reverse { grid-template-columns: 1fr; direction: ltr; }
+}
+
+.dd-text { display: flex; flex-direction: column; gap: 0.8rem; }
+.dd-step {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em;
+  color: var(--accent); text-transform: uppercase;
+}
+
+.dd-title { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+.dd-desc  { color: var(--muted); line-height: 1.9; font-size: 1.05rem; }
+
+.dd-media { position: relative; border-radius: 10px; overflow: hidden; background: #0d0f1a; }
+.dd-media video,
+.dd-media img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  min-height: 380px;
+}
+
+.dd-media video { display: none; }
+.dd-media img   { display: block; }
+.dd-media.show-video img   { display: none; }
+.dd-media.show-video video { display: block; }
+
+.dd-toggle {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.45rem 1.1rem; border-radius: 6px;
+  border: 1.5px solid var(--card-border);
+  background: none; cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--muted); transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.dd-toggle:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.dd-toggle svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     VIEWPORT WRAPPER
+══════════════════════════════════════════ -->
+<div id="viewport">
+
+  <!-- ████████  MAIN SCREEN  ████████ -->
+  <div id="main-screen">
+
+    <nav id="main-nav">
+      <div class="nav-identity">
+        <span class="nav-name">Alexander Englesson</span>
+        <span class="nav-title">Game Systems & Gameplay Programmer</span>
+      </div>
+      <div class="nav-links">
+        <a href="#hero">Home</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About Me</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="nav-actions">
+        <a href="https://github.com/yourusername" target="_blank" class="nav-icon" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        </a>
+        <a href="https://linkedin.com/in/yourusername" target="_blank" class="nav-icon" title="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="Alexander_Englesson_CV.pdf" download class="nav-resume">
+          Resume
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        </a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <div id="hero">
+      <span class="hero-tag">Game Programmer</span>
+      <h1>Portfolio by <span>Alexander Englesson</span></h1>
+      <p class="subtitle">C++ &nbsp;·&nbsp; Gameplay Systems &nbsp;·&nbsp; Engine Programming &nbsp;·&nbsp; Stockholm, Sweden</p>
+      <a class="cta-btn" href="#projects">My Work</a>
+    </div>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <h2 class="section-title fade-up">Projects</h2>
+      <div class="section-line"></div>
+      <p class="group-label fade-up">Group Projects</p>
+      <div class="projects-grid" id="projectsGrid">
+
+        <div class="project-card fade-up" data-id="1">
+          <div class="card-media">
+            <img src="images/Projekt1/Thumbnail_P1_G4.png" alt="BugBot">
+            <video src="images/Projekt1/trailer_short.mp4" muted loop playsinline></video>
+            <div class="card-hint">Click to view project →</div>
+          </div>
+          <div class="card-label">
+            <div class="card-label-title">BugBot</div>
+            <div class="card-label-role">Gameplay Programmer</div>
+            <div class="card-label-desc">A 3D platformer built in Unity. I implemented player movement, the DadBot drone system, moving trains, and haystack kill zones.</div>
+          </div>
+        </div>
+
+        <div class="project-card fade-up" data-id="2">
+          <div class="card-media">
+            <img src="images/Projekt2/FROGMENT-THUMBNAIL.png" alt="FrogMent">
+            <video src="images/Projekt2/trailer_short.mp4" muted loop playsinline></video>
+            <div class="card-hint">Click to view project →</div>
+          </div>
+          <div class="card-label">
+            <div class="card-label-title">FrogMent</div>
+            <div class="card-label-role">Gameplay Programmer</div>
+            <div class="card-label-desc">A puzzle platformer built in a custom C++ engine where a frog fragments objects to solve environmental puzzles.</div>
+          </div>
+        </div>
+
+        <div class="project-card fade-up" data-id="3">
+          <div class="card-media">
+            <img src="images/Projekt3/3_Mountain_1.png" alt="Blade of Will">
+            <video src="images/Projekt3/trailer_short.mp4" muted loop playsinline></video>
+            <div class="card-hint">Click to view project →</div>
+          </div>
+          <div class="card-label">
+            <div class="card-label-title">Blade of Will</div>
+            <div class="card-label-role">Gameplay Programmer — Enemy Systems</div>
+            <div class="card-label-desc">A third-person action RPG. I built the full enemy system: movement, AI, melee & ranged combat, collision, animations, and editor tooling.</div>
+          </div>
+        </div>
+
+        <div class="project-card fade-up" data-id="4">
+          <div class="card-media">
+            <img src="images/Projekt4/CargoDiver Screenshot1.png" alt="Cargo Diver">
+            <video src="images/Projekt4/trailer_short.mp4" muted loop playsinline></video>
+            <div class="card-hint">Click to view project →</div>
+          </div>
+           <div class="card-label">
+            <div class="card-label-title">Cargo Diver</div>
+            <div class="card-label-role">Gameplay Programmer — Systems</div>
+            <div class="card-label-desc">A top-down adventure. I built the interactable system (doors, switches) and a memory-optimised destructable crate system using deferred mesh swapping.</div>
+          </div>
+        </div>
+
+        <div class="project-card fade-up" data-id="5">
+          <div class="card-media">
+            <img src="images/Projekt5/3.png" alt="Cycles of Deluge">
+            <video src="images/Projekt5/trailer_short.mp4" muted loop playsinline></video>
+            <div class="card-hint">Click to view project →</div>
+          </div>
+          <div class="card-label">
+            <div class="card-label-title">Cycles of Deluge</div>
+            <div class="card-label-role">Gameplay Programmer — VFX & Boss Systems</div>
+            <div class="card-label-desc">A top-down action game. I built a full VFX pipeline with a curve editor wired to pixel/vertex shaders, plus the boss hitzone system with real-time debug overlay.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <h2 class="section-title fade-up">About Me</h2>
+      <div class="section-line"></div>
+      <div class="about-grid fade-up">
+        <div>
+          <div class="about-bio">
+            <p>Hi! I'm <strong>Alexander Englesson</strong>, a game programmer based in <strong>Stockholm, Sweden</strong>, currently studying Game Programming at <strong>The Game Assembly</strong> (graduating June 2026).</p>
+            <p>I specialise in <strong>C++ game development</strong> with hands-on experience building gameplay systems, engine features, HUD/UI, and VFX systems — working in teams alongside designers, artists, and technical artists.</p>
+            <p>Before game dev I studied <strong>Electrical Engineering with Automation</strong> at Lund University, giving me a solid base in mathematics, programming, and technical problem solving.</p>
+            <p><strong>Languages:</strong> English &nbsp;·&nbsp; Swedish &nbsp;·&nbsp; Spanish</p>
+          </div>
+          <div class="skills-wrap">
+            <span class="chip">C++</span><span class="chip">Java</span><span class="chip">Unity</span>
+            <span class="chip">Gameplay Programming</span><span class="chip">Engine Programming</span>
+            <span class="chip">HUD / UI Systems</span><span class="chip">VFX Systems</span>
+            <span class="chip">Shader Integration</span><span class="chip">Performance Profiling</span>
+          </div>
+        </div>
+        <div>
+          <p class="tl-label">Education</p>
+          <div class="tl-item">
+            <div class="tl-org">The Game Assembly — Stockholm</div>
+            <div class="tl-role">Game Programming</div>
+            <div class="tl-date">Sep 2024 – Jun 2026 (ongoing)</div>
+            <div class="tl-desc">C++ and game engine development, gameplay systems, VFX, HUD/UI, team projects with designers and artists.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-org">Lund University — Faculty of Engineering</div>
+            <div class="tl-role">Electrical Engineering with Automation</div>
+            <div class="tl-date">Aug 2022 – Dec 2023</div>
+            <div class="tl-desc">Mathematics, linear algebra, calculus, programming, and automation systems.</div>
+          </div>
+          <p class="tl-label" style="margin-top:1.6rem;">Experience</p>
+          <div class="tl-item">
+            <div class="tl-org">Englesson &amp; Co AB — Stockholm</div>
+            <div class="tl-role">Project Manager</div>
+            <div class="tl-date">Jun 2015 – Aug 2024</div>
+            <div class="tl-desc">Coordinated delivery and installation of furniture, managed logistics and customer communication.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-org">Skärgårdspadel Blidö — Stockholm Archipelago</div>
+            <div class="tl-role">Head Padel Coach &amp; Camp Organiser</div>
+            <div class="tl-date">Summer 2021 – Present (seasonal)</div>
+            <div class="tl-desc">Organised summer camps for 150–250 participants, coaching children and adults.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <h2 class="section-title fade-up">Contact</h2>
+      <div class="section-line"></div>
+      <div class="contact-card fade-up">
+        <p>I'm currently studying at The Game Assembly and open to internships, collaborations, and game jams. Feel free to reach out!</p>
+        <div class="contact-links">
+          <a href="mailto:alexanderenglesson@outlook.com">alexanderenglesson@outlook.com</a>
+          <a href="tel:+46707160257">+46 707 160 257</a>
+          <a href="https://github.com/yourusername" target="_blank">GitHub</a>
+          <a href="https://linkedin.com/in/yourusername" target="_blank">LinkedIn</a>
+        </div>
+        <a class="cv-btn" href="Alexander_Englesson_CV.pdf" download>
+          <svg viewBox="0 0 24 24"><path d="M12 16l-5-5 1.41-1.41L11 13.17V4h2v9.17l2.59-2.58L17 11l-5 5zm-7 2h14v2H5v-2z"/></svg>
+          Download CV
+        </a>
+      </div>
+    </section>
+
+    <footer>&copy; 2026 Alexander Englesson &nbsp;·&nbsp; Game Programmer &nbsp;·&nbsp; Stockholm</footer>
+
+  </div><!-- /main-screen -->
+
+
+  <!-- ████████  PROJECT DETAIL SCREEN  ████████ -->
+  <div id="project-screen">
+
+    <nav id="project-nav">
+      <div class="nav-identity">
+        <span class="nav-name">Alexander Englesson</span>
+        <span class="nav-title">Game Systems Programmer</span>
+      </div>
+      <div class="nav-links">
+        <button class="back-btn" id="backBtn">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          Home
+        </button>
+        <button class="back-btn" id="backBtnProjects">Projects</button>
+        <button class="back-btn" id="backBtnAbout">About Me</button>
+        <button class="back-btn" id="backBtnContact">Contact</button>
+      </div>
+      <div class="nav-actions">
+        <a href="https://github.com/yourusername" target="_blank" class="nav-icon" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+        </a>
+        <a href="https://linkedin.com/in/yourusername" target="_blank" class="nav-icon" title="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="Alexander_Englesson_CV.pdf" download class="nav-resume">
+          Resume
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Hero banner (filled by JS) -->
+    <div class="p-hero" id="pHero">
+      <img id="pHeroImg" src="" alt="">
+      <video id="pHeroVideo" muted loop playsinline autoplay></video>
+      <div class="p-hero-overlay">
+        <div>
+          <div class="p-tag" id="pTag"></div>
+          <h1 id="pTitle"></h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-body">
+
+      <!-- Meta -->
+      <div class="meta-row">
+        <div class="meta-item"><span class="meta-label">Type</span><span class="meta-value" id="pType"></span></div>
+        <div class="meta-item"><span class="meta-label">Engine / Tools</span><span class="meta-value" id="pTools"></span></div>
+        <div class="meta-item"><span class="meta-label">Team Size</span><span class="meta-value" id="pTeam"></span></div>
+        <div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value" id="pDuration"></span></div>
+        <div class="meta-item"><span class="meta-label">Year</span><span class="meta-value" id="pYear"></span></div>
+      </div>
+
+      <div class="p-section">
+        <h2>Overview</h2>
+        <p id="pOverview"></p>
+      </div>
+
+      <div class="p-section">
+        <h2>My Role &amp; Responsibilities</h2>
+        <p id="pRole"></p>
+        <div class="p-chips" id="pChips"></div>
+      </div>
+
+      <div class="p-section">
+        <h2>Technical Highlights</h2>
+        <p id="pTech"></p>
+      </div>
+
+      <div class="p-section" id="pGallerySection">
+        <h2>Screenshots</h2>
+        <div class="gallery" id="pGallery"></div>
+      </div>
+
+      <div class="deep-dive" id="pDeepDive" style="display:none">
+        <h2>Development Breakdown</h2>
+       <div id="pDeepDiveBlocks"></div>
+    </div>
+
+    </div><!-- /p-body -->
+
+    <footer>&copy; 2026 Alexander Englesson &nbsp;·&nbsp; Game Programmer &nbsp;·&nbsp; Stockholm</footer>
+
+  </div><!-- /project-screen -->
+
+</div><!-- /viewport -->
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <img id="lbImg" src="" alt="">
+  <button class="lb-nav lb-next" id="lbNext">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div class="lb-counter" id="lbCounter"></div>
+</div>
+
+<script>
+  const PROJECTS = {
+    1: {
+      title:    "BugBot",
+      tag:      "Group Project",
+      thumb:    "images/Projekt1/Thumbnail_P1_G4.png",
+      video:    "images/Projekt1/trailer.mp4",
+      type:     "3D Platformer",
+      tools:    "Unity",
+      team:     "12 people",
+      duration: "8 weeks",
+      year:     "2024",
+      overview: "BugBot is a 3D platformer built in Unity. The gameplay centers around interactive mechanics like rotating objects, elevators, bridges and moving trains.",
+      role: "I worked on player movement, making it feel responsive and polished. I implemented the haystack system — haystacks act as instant kill zones that the player cannot pass through. I built the moving trains which players had to navigate around. I also implemented the DadBot, a drone that flies around and drops care packages containing batteries for the player. Additionally I worked on the ESC system mechanics.",
+      chips: ["Gameplay Programming", "Player Movement", "AI / Drone Behaviour", "ESC Systems", "Moving Objects", "Unity"],
+      tech: "The DadBot was one of the more technically satisfying systems I built — it had to spawn dynamically in front of the player at all times since map sections shifted as the player progressed, making a fixed world position impossible. Once spawned it flew in, followed a sinusoidal curve sideways across the screen, dropped a care package containing batteries, then flew off. Getting that flight path to feel natural and predictable for the player was a rewarding challenge. The moving trains were also built with performance in mind, only triggering logic when directly interacted with.",
+      shots: [
+        "images/Projekt1/Picture_1_TGA.png",
+        "images/Projekt1/Picture_2_TGA.png",
+        "images/Projekt1/Picture_3_TGA.png",
+        "images/Projekt1/Picture_4_TGA.png",
+        "images/Projekt1/Picture_5_TGA.png",
+        "images/Projekt1/Thumbnail_P1_G4.png",
+      ],
+    },
+    2: {
+      title:    "FrogMent",
+      tag:      "Group Project",
+      thumb:    "images/Projekt2/FROGMENT-THUMBNAIL.png",
+      video:    "images/Projekt2/trailer.mp4",
+      type:     "Puzzle Platformer",
+      tools:    "Custom C++ Engine",
+      team:     "12 people",
+      duration: "6 weeks",
+      year:     "2024",
+      overview: "FrogMent is a puzzle platformer where a frog can fragment objects to solve puzzles.",
+      role:     "Describe your specific contributions to FrogMent here.",
+      chips:    ["Gameplay Programming", "VFX Systems", "C++"],
+      tech:     "Describe the technical highlights for this project.",
+      shots:    ["images/Projekt2/FROGMENT-THUMBNAIL.png"],
+    },
+    3: {
+      title:    "Blade of Will",
+      tag:      "Group Project",
+      thumb:    "images/Projekt3/3_Mountain_1.png",
+      video:    "images/Projekt3/trailer.mp4",
+      type:     "Action RPG",
+      tools:    "Custom C++ Engine (TGE)",
+      team:     "15 people",
+      duration: "8 weeks",
+      year:     "2025",
+      overview: "Blade of Will is a third-person action RPG built in a custom C++ engine. The project focused on combat encounters, exploration, and enemy-driven gameplay in a stylised fantasy environment.",
+      role: "I was responsible for core enemy gameplay systems in Blade of Will. My work included enemy movement, detection, collision handling, melee and ranged attack logic, projectile behaviour, animation state integration, and editor-exposed tuning values for designers.",
+      chips: ["Gameplay Programming","Enemy AI","Combat Systems","C++","Custom Engine","Editor Tools","Animation Integration","VFX Integration"],
+      tech: "A major technical challenge was making enemies behave reliably in real gameplay spaces. I iterated several times on movement and collision to stop enemies getting stuck on walls. I refactored the original enemy implementation into a cleaner base class with specialised subclasses for melee, ranged and boss enemies, making the code far more scalable. I also connected enemy behaviour to animations and projectile VFX, and exposed tuning values through the editor so designers could work without programmer intervention.",
+      shots: [
+        "images/Projekt3/1_Woods_1.png",
+        "images/Projekt3/1_Woods_2.png",
+        "images/Projekt3/1_Woods_3.png",
+        "images/Projekt3/2_Dungeon_1.png",
+        "images/Projekt3/3_Mountain_1.png",
+        "images/Projekt3/3_Mountain_2.png",
+      ],
+    },
+    4: {
+      title:    "Cargo Diver",
+      tag:      "Group Project",
+      thumb:    "images/Projekt4/CargoDiver Screenshot1.png",
+      video:    "images/Projekt4/trailer.mp4",
+      type:     "Top-Down Adventure",
+      tools:    "Custom C++ Engine (TGE)",
+      team:     "16 people",
+      duration: "8 weeks",
+      year:     "2025",
+      overview: "Cargo Diver is a top-down adventure game built in a custom C++ engine. Players explore environments, interact with objects, and destroy crates to uncover resources and progress. I was responsible for two of the game's core mechanics: the interactable system and the destructable crate system.",
+      role: "I designed and built the interactable system, enabling players to open doors and interact with objects throughout the game world. I also built the destructable crates system. Both systems had to integrate cleanly with the player controller and enemy systems built by teammates, requiring close coordination within our taskforce.",
+      chips: ["Interactable System","Destructable Objects","Door Mechanics","Gameplay Programming","System Integration","C++","TGE"],
+      tech: "",
+      shots: [
+        "images/Projekt4/CargoDiver Screenshot1.png",
+        "images/Projekt4/CargoDiver Screenshot2.png",
+        "images/Projekt4/CargoDiver Screenshot3.png",
+        "images/Projekt4/CargoDiver Screenshot4.png",
+        "images/Projekt4/CargoDiver Screenshot5.png",
+      ],
+     deepDive: [
+  {
+    step: "Step 01 — Interactable System",
+    title: "Modular, Editor-Driven Interactions",
+    desc: "Any object in the world could become interactable by adding a StringId 'Interactable' to its TGO — no code changes needed. I built three interaction modes directly into the system: AlwaysInteractable for objects like doors that the player can open and close repeatedly, OneTimeInteractable for single-use pickups like the 'Unlock Smash' ability — once collected it locks permanently — and CountInteractable for objects that trigger a fixed number of times before locking. Objects could also act as both Sender and Receiver simultaneously, meaning a standalone switch could respond to its own interaction without needing a second TGO. All of this was configurable entirely in the editor, giving designers full control without programmer intervention.",
+    image: "images/Projekt4/Interacable.png",
+    video: "images/Projekt4/First_interact_implementation_film.mp4",
+  },
+  {
+    step: "Step 02 — Sender / Receiver Pattern",
+    title: "Decoupled Door & Terminal Logic",
+    desc: "To connect objects like terminals and doors, I implemented a Sender/Receiver ID pattern. A terminal gets a Bool Sender and an Int ID; a door gets a Bool Receiver and the same Int ID. When the player interacts with the terminal, it broadcasts to all receivers sharing its ID — opening the matching door. This kept objects fully decoupled: designers could wire any sender to any receiver just by matching IDs in the editor, with no hardcoded references between objects.",
+    image: "images/Projekt4/CargoDiver Screenshot2.png",
+    video: "images/Projekt4/Interactable_end.mp4",
+  },
+  {
+    step: "Step 03 — Destructable Crates",
+    title: "Deferred Mesh Swap on Collision",
+    desc: "Alongside the interactable system I built the destructable crate system. Crates existed as lightweight static ModelInstances — minimal vertex cost — during normal gameplay. Only at the moment of collision did I swap in an animated ModelInstance of ~150–250 shattered pieces playing a one-shot explosion animation. The expensive mesh lived in memory only for the brief moment it was visible, giving a satisfying destruction effect with almost no passive performance cost.",
+    image: "images/Projekt4/CargoDiver Screenshot3.png",
+    video: "images/Projekt4/VFX_EXPLOSION_FILM.mp4",
+  },
+],
+    },
+    
+    5: {
+      title:    "Cycles of Deluge",
+      tag:      "Group Project",
+      thumb:    "images/Projekt5/1.png",
+      video:    "images/Projekt5/trailer.mp4",
+      type:     "Top-Down Action",
+      tools:    "Custom C++ Engine (TGE)",
+      team:     "14 people",
+      duration: "10 weeks",
+      year:     "2025",
+      overview: "Cycles of Deluge is a top-down action game built in a custom C++ engine. I owned two major systems: a full VFX editor tool built from scratch that piped artist-controlled curves all the way through to pixel and vertex shaders, and the boss encounter system including debug visualisation, attack zones, and ability implementation.",
+      role: "I built the entire VFX pipeline — from researching Unity and Unreal's VFX tools to implementing a curve-based over-lifetime editor that artists could use to control colour, size, rotation, and velocity. I also built the boss system: attack hitboxes with configurable angles and ranges, a real-time debug overlay so level designers could tune the boss room, and the actual boss abilities seen in-game.",
+      chips: ["VFX System","Shader Integration","Editor Tools","Boss Systems","Debug Tooling","Curve Editor","C++","TGE","Pixel & Vertex Shaders"],
+      tech: "The VFX system's core challenge was keeping editor and runtime in perfect sync — any curve interpretation mismatch meant effects looked correct in the editor but wrong in-game. The graph editor itself required significant work: drag-and-drop nodes, real-time curve redraw, interpolation, and crash-safe input handling. The boss system used a configurable multi-zone hitbox structure that designers could visualise live, making encounter tuning a collaborative real-time process rather than a guess-and-rebuild loop.",
+      shots: [
+        "images/Projekt5/1.png",
+        "images/Projekt5/2.png",
+        "images/Projekt5/3.png",
+        "images/Projekt5/4.png",
+        "images/Projekt5/5.png",
+        "images/Projekt5/VFX1.png",
+        "images/Projekt5/VFX2.png",
+        "images/Projekt5/VFX3.png",
+      ],
+      deepDive: [
+        {
+          step: "Step 01 — Research & Foundation",
+          title: "Piping One Variable End-to-End",
+          desc: "Before writing any code I studied how Unity and Unreal handle their VFX pipelines — tutorials, technical breakdowns, and VFX design material — to understand what our artists would expect from a professional tool. My first implementation goal was deliberately narrow: get a single over-lifetime variable flowing correctly from the editor all the way through to the pixel and vertex shaders. That one variable established the full communication chain everything else would build on. Once it worked, I expanded to colour, size, rotation, and velocity.",
+          image: "images/Projekt5/VFX1.png",
+          video: "images/Projekt5/VFX_Color_Over_Lifetime_background_FILM.mp4",
+        },
+        {
+          step: "Step 02 — Curve Graph Editor",
+          title: "Artist-Controlled Over-Lifetime Curves",
+          desc: "The most time-intensive part of the system was building the in-editor graph tool. Artists could drag nodes to reshape curves controlling colour, size, rotation, and velocity over a particle's lifetime. The core challenge was ensuring the editor and runtime interpreted curves identically — any mismatch meant an effect looked correct in the editor but broken in-game. Node dragging caused crashes early on, requiring extensive debugging. I also wired the X-axis to VFX lifetime and the Y-axis to each curve's max value, and added snap-to-last-node so artists could easily create smooth, looping, or clamped curves. Small UX details like that made the difference between a tool people tolerated and one they actually enjoyed.",
+          image: "images/Projekt5/VFX2.png",
+          video: "images/Projekt5/VFX_SIZEROTATIONVECLOCITY_Over_lifetime_FILM.mp4",
+        },
+        {
+          step: "Step 03 — Full VFX Showcase",
+          title: "System Adopted Across the Project",
+          desc: "With the curve system stable the VFX tool was picked up across the whole project — boss, enemies, projectiles, and environment objects. A major technical challenge came with attachment logic: VFX needed to follow moving entities, which was required for buff effects on the Bog Hag Elite. The problem was lifetime — a VFX effect might be set to last 10 seconds, but if the enemy died 3 seconds into the fight the effect had no entity to follow and would hang frozen in world space for the remaining 7 seconds. I solved this by tracking the owning entity's lifetime and forcing early termination on the VFX when its owner was destroyed, so effects always cleaned up correctly regardless of when the entity died.",
+          image: "images/Projekt5/1.png",
+          video: "images/Projekt5/VFX_SNAP_TO_LAST_Bassiercurve_node_FILM.mp4",
+        },
+        {
+          step: "Step 04 — Boss Debug Visualisation",
+          title: "Real-Time Attack Zone Overlay",
+          desc: "I built a debug visualisation system for the boss's attack zones — each attack generated multiple configurable hitboxes with adjustable angles and ranges, rendered as coloured overlays in real time. This gave level designers a live view of exactly where the boss could hit, letting us tune the room layout and attack patterns collaboratively without waiting for new builds. The first iteration made it immediately obvious the zones were far too small for the room size — something we caught and fixed on the spot rather than discovering it in playtesting.",
+          image: "images/Projekt5/3.png",
+          video: "images/Projekt5/BOSS_debug_lines_film.mp4",
+        },
+        {
+          step: "Step 05 — Boss Abilities",
+          title: "Building & Stress-Testing the Fight",
+          desc: "With the debug overlay and VFX system both in place I built and iterated on the actual boss abilities. The chaos video shows an early stress-test pass where I pushed the ability system hard to find breaking points before polish. Having both hitbox coverage and visual feedback visible simultaneously made the iteration loop very tight — I could adjust the feel of an attack and see both the mechanical reach and the visual result change at once.",
+          image: "images/Projekt5/4.png",
+          video: "images/Projekt5/BOSS_VFX_CHAOS_FILM.mp4",
+        },
+      ],      
+    },
+  };
+
+  // ── Elements ──
+  const viewport   = document.getElementById('viewport');
+  const mainScreen = document.getElementById('main-screen');
+  const projScreen = document.getElementById('project-screen');
+  const grid       = document.getElementById('projectsGrid');
+
+  // ── Deep dive toggle helper ──
+  function buildDeepDive(blocks) {
+    const container = document.getElementById('pDeepDiveBlocks');
+    container.innerHTML = '';
+    blocks.forEach((block, i) => {
+      const isReverse = i % 2 !== 0;
+      const hasVideo  = !!block.video;
+
+      const div = document.createElement('div');
+      div.className = 'dd-block' + (isReverse ? ' reverse' : '');
+
+      // Text side
+      const textDiv = document.createElement('div');
+      textDiv.className = 'dd-text';
+      textDiv.innerHTML = `
+        <span class="dd-step">${block.step}</span>
+        <div class="dd-title">${block.title}</div>
+        <p class="dd-desc">${block.desc}</p>
+        ${hasVideo ? `
+        <button class="dd-toggle" data-index="${i}">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Show Video</span>
+        </button>` : ''}
+      `;
+
+      // Media side
+      const mediaDiv = document.createElement('div');
+      mediaDiv.className = 'dd-media';
+      mediaDiv.dataset.index = i;
+
+      const img = document.createElement('img');
+      // If the "image" is actually a video file, use a fallback
+      const isImgVideo = block.image && block.image.endsWith('.mp4');
+      img.src = isImgVideo ? (block.video || '') : (block.image || '');
+      img.alt = block.title;
+
+      const vid = document.createElement('video');
+      vid.src = block.video || '';
+      vid.muted = true;
+      vid.loop  = true;
+      vid.playsInline = true;
+      // If there's no real image, start showing the video
+      if (isImgVideo) {
+        mediaDiv.classList.add('show-video');
+      }
+
+      mediaDiv.appendChild(img);
+      mediaDiv.appendChild(vid);
+
+      div.appendChild(textDiv);
+      div.appendChild(mediaDiv);
+      container.appendChild(div);
+    });
+
+  // Wire toggle buttons
+    container.querySelectorAll('.dd-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx     = btn.dataset.index;
+        const mediaEl = container.querySelector(`.dd-media[data-index="${idx}"]`);
+        const videoEl = mediaEl.querySelector('video');
+        const imgEl   = mediaEl.querySelector('img');
+        const span    = btn.querySelector('span');
+        const svgPath = btn.querySelector('path');
+
+        const showingVideo = mediaEl.classList.contains('show-video');
+
+        if (showingVideo) {
+          // Switch to image
+          videoEl.pause();
+          videoEl.currentTime = 0;
+          mediaEl.classList.remove('show-video');
+          span.textContent = 'Show Video';
+          svgPath.setAttribute('d', 'M8 5v14l11-7z');
+        } else {
+          // Switch to video
+          mediaEl.classList.add('show-video');
+          videoEl.play().catch(() => {});
+          span.textContent = 'Show Image';
+          svgPath.setAttribute('d', 'M6 6h12v12H6z');
+        }
+      });
+    });
+  }
+
+  // ── Open a project detail view ──
+  function openProject(id) {
+    const p = PROJECTS[id];
+    if (!p) return;
+
+    document.getElementById('pHeroImg').src           = p.thumb;
+    document.getElementById('pHeroImg').alt           = p.title;
+    document.getElementById('pTag').textContent       = p.tag;
+    document.getElementById('pTitle').textContent     = p.title;
+
+    const vid = document.getElementById('pHeroVideo');
+    if (p.video) { vid.src = p.video; vid.style.display = 'block'; vid.play().catch(() => {}); }
+    else         { vid.style.display = 'none'; }
+
+    document.getElementById('pType').textContent     = p.type;
+    document.getElementById('pTools').textContent    = p.tools;
+    document.getElementById('pTeam').textContent     = p.team;
+    document.getElementById('pDuration').textContent = p.duration;
+    document.getElementById('pYear').textContent     = p.year;
+
+    document.getElementById('pOverview').textContent = p.overview;
+    document.getElementById('pRole').textContent     = p.role;
+    document.getElementById('pTech').textContent     = p.tech;
+    document.getElementById('pTech').closest('.p-section').style.display = p.tech ? '' : 'none';
+
+    const chipsEl = document.getElementById('pChips');
+    chipsEl.innerHTML = '';
+    (p.chips || []).forEach(c => {
+      const s = document.createElement('span');
+      s.className = 'chip'; s.textContent = c;
+      chipsEl.appendChild(s);
+    });
+
+    const gallery = document.getElementById('pGallery');
+    gallery.innerHTML = '';
+    if (p.shots && p.shots.length) {
+      document.getElementById('pGallerySection').style.display = '';
+      p.shots.forEach(src => {
+        const img = document.createElement('img');
+        img.src = src; img.alt = p.title;
+        img.addEventListener('click', () => openLightbox(src));
+        gallery.appendChild(img);
+      });
+    } else {
+      document.getElementById('pGallerySection').style.display = 'none';
+    }
+
+    // Deep dive
+    const ddSection = document.getElementById('pDeepDive');
+    if (p.deepDive && p.deepDive.length) {
+      ddSection.style.display = '';
+      buildDeepDive(p.deepDive);
+    } else {
+      ddSection.style.display = 'none';
+    }
+    projScreen.dataset.currentId = id;
+    projScreen.scrollTop = 0;
+    viewport.classList.add('show-project');
+  }
+
+  function goBack(scrollTo) {
+    viewport.classList.remove('show-project');
+    const vid = document.getElementById('pHeroVideo');
+    vid.pause(); vid.src = '';
+    // Pause any deep-dive videos
+    document.querySelectorAll('.dd-media video').forEach(v => { v.pause(); v.src = ''; });
+    if (scrollTo) {
+      setTimeout(() => {
+        const el = mainScreen.querySelector('#' + scrollTo);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 560);
+    }
+  }
+
+  document.getElementById('backBtn').addEventListener('click',         () => goBack('hero'));
+  document.getElementById('backBtnProjects').addEventListener('click', () => goBack('projects'));
+  document.getElementById('backBtnAbout').addEventListener('click',    () => goBack('about'));
+  document.getElementById('backBtnContact').addEventListener('click',  () => goBack('contact'));
+
+  document.querySelectorAll('.project-card').forEach(card => {
+    const video = card.querySelector('video');
+    card.addEventListener('mouseenter', () => {
+      card.classList.add('expanded'); grid.classList.add('has-expanded');
+      if (video) video.play().catch(() => {});
+    });
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('expanded'); grid.classList.remove('has-expanded');
+      if (video) { video.pause(); video.currentTime = 0; }
+    });
+    card.addEventListener('click', () => openProject(parseInt(card.dataset.id)));
+  });
+
+  const lightbox  = document.getElementById('lightbox');
+  const lbImg     = document.getElementById('lbImg');
+  const lbCounter = document.getElementById('lbCounter');
+  let lbShots = [];
+  let lbIndex = 0;
+
+  function openLightbox(src) {
+    const id = projScreen.dataset.currentId;
+    lbShots = (id && PROJECTS[id] && PROJECTS[id].shots) ? PROJECTS[id].shots : [src];
+    lbIndex = lbShots.indexOf(src);
+    if (lbIndex < 0) lbIndex = 0;
+    showLbSlide(lbIndex);
+    lightbox.classList.add('open');
+  }
+
+  function showLbSlide(n) {
+    lbIndex = (n + lbShots.length) % lbShots.length;
+    lbImg.src = lbShots[lbIndex];
+    lbCounter.textContent = lbShots.length > 1 ? `${lbIndex + 1} / ${lbShots.length}` : '';
+    document.getElementById('lbPrev').style.display = lbShots.length > 1 ? 'flex' : 'none';
+    document.getElementById('lbNext').style.display = lbShots.length > 1 ? 'flex' : 'none';
+  }
+
+  function closeLightbox() { lightbox.classList.remove('open'); }
+
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', (e) => { e.stopPropagation(); showLbSlide(lbIndex - 1); });
+  document.getElementById('lbNext').addEventListener('click', (e) => { e.stopPropagation(); showLbSlide(lbIndex + 1); });
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape')     closeLightbox();
+    if (e.key === 'ArrowLeft')  showLbSlide(lbIndex - 1);
+    if (e.key === 'ArrowRight') showLbSlide(lbIndex + 1);
+  });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
